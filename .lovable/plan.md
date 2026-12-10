@@ -29,15 +29,15 @@ Tabelas propostas; UUIDs, timestamps/autoria; `tenant_id NOT NULL` e índices em
 | `tenants` | Nome, fuso, ativo/arquivado. Documentos somente se necessários. |
 | Identidades de autenticação | Usuários/credenciais gerenciados pelo Cloud; nenhuma tabela paralela de senhas. |
 | `profiles` — condicional | `user_id` com FK à identidade e exclusão em cascata; nome/avatar/preferências se confirmados. Sem papéis; acesso inicialmente só pelo titular. |
-| `tenant_memberships` | Empresa, usuário, ativo/inativo, nome profissional opcional; unicidade empresa/usuário. Nome profissional evita divulgar perfil global à equipe. |
+| `tenant_memberships` | Empresa, usuário, ativo/inativo, nome profissional opcional; unicidade empresa/usuário.  |
 | `tenant_member_roles` | Empresa, vínculo, papel; FK composta ao vínculo. Proposta: um papel vigente por membro. Papéis separados de perfil/metadados editáveis. |
 | `tutors` | Empresa, nome, contatos mínimos confirmados, ativo/arquivado. Tutor é cliente, não login; sem unicidade global de contatos. |
 | `pets` | Empresa, tutor principal, nome, espécie, raça/nascimento opcionais, observações e ativo/arquivado. Tutor único é proposta a confirmar. |
 | `services` | Empresa, nome, preço-base/duração opcionais, ativo/arquivado. Valores em centavos inteiros. |
 | `appointments` | Empresa, pet, tutor responsável naquela reserva, início/fim em `timestamptz`, profissional por vínculo opcional, estado e notas. |
-| `appointment_items` | Empresa, reserva, serviço, quantidade e snapshots de nome/preço/duração acordados. Catálogo atualizado não muda o passado. |
+| `appointment_items` | Empresa, reserva, serviço, quantidade e snapshots de nome/preço/duração acordados.  |
 | `care_sessions` | Empresa, reserva opcional/única quando presente, pet, tutor, profissional, estado, horários efetivos e notas. Proposta: até um atendimento por reserva; avulsos a confirmar. |
-| `care_session_items` | Empresa, atendimento, serviço e snapshots executados; preserva diferenças entre reservado e realizado. |
+| `care_session_items` | Empresa, atendimento, serviço e snapshots executados;  |
 | `care_session_events` | Empresa, atendimento, autor por vínculo, instante, estados anterior/novo e nota. Histórico append-only gerado junto à alteração. |
 | `financial_entries` | Empresa, receita/despesa, descrição, valor, competência, vencimento opcional, atendimento/tutor opcionais, estado e autoria. Estados a confirmar. |
 | `financial_settlements` — condicional | Empresa, lançamento, valor, instante e meio de pagamento opcional. Recomendado para baixas parciais; confirmar antes da migração financeira. |
@@ -65,21 +65,21 @@ Empresa imutável em UPDATE; autoria confiável; arquivamento/FKs restritivas pr
 
 ### RLS e defesa em profundidade — detalhes técnicos
 
-- RLS em todas as tabelas públicas; sem acesso anônimo operacional. Mesma migração: `CREATE TABLE → GRANT` mínimo para `authenticated` e necessário para `service_role → ENABLE RLS → CREATE POLICY`. Grants não substituem RLS.
-- Helpers validam `auth.uid()`, empresa, vínculo ativo e papel no banco; nunca papel global. Evitar recursão com helpers limitados `SECURITY DEFINER`, caminho de busca fixo e execução revogada de `public`/`anon`.
-- SELECT exige vínculo/permissão; INSERT usa `WITH CHECK`; UPDATE valida linha antiga (`USING`) e nova (`WITH CHECK`); DELETE conforme política aprovada. Unificar condições por operação/papel, sem sobreposição.
+- RLS sem acesso anônimo. Mesma migração: `CREATE TABLE → GRANT` mínimo para `authenticated` e necessário para `service_role → ENABLE RLS → CREATE POLICY`. Grants não substituem RLS.
+- Helpers validam `auth.uid()`, empresa/vínculo/papel no banco. Evitar recursão: `SECURITY DEFINER` limitado, caminho fixo, execução revogada de `public`/`anon`.
+- SELECT exige vínculo/permissão; INSERT usa `WITH CHECK`; UPDATE valida linha antiga (`USING`) e nova (`WITH CHECK`); DELETE conforme política aprovada. Sem políticas sobrepostas.
 - Arquivados continuam legíveis a quem pode consultar histórico. Revogar vínculo bloqueia novas chamadas, inclusive por API direta.
 - Bloquear criação de vínculo/papel próprio, autoelevação e reativação direta. Gestão de equipe/propriedade em operações autorizadas e transacionais; bloqueio concorrente impede retirada da última proprietária.
 - Adesão futura cria empresa + vínculo + papel proprietária atomicamente para a pessoa autenticada, sem indicar outro proprietário arbitrariamente.
-- Funções internas: `createServerFn`, `requireSupabaseAuth` e cliente da sessão sujeito a RLS. Cliente privilegiado só para exceções autorizadas, dentro do handler, nunca em consultas comuns ou para descobrir papéis.
-- Rotas privadas no layout autenticado; login público fora da navegação operacional. Preservar shell e uma única `/`, sem duplicação. Proteção da página não substitui autorização do endpoint.
-- Cache inclui usuário/empresa/filtros; cancelar/limpar ao sair ou trocar empresa. Respostas privadas sem cache público. Nada de autorização por `localStorage`, credenciais fixas ou email especial da Dani.
+- `createServerFn` autenticado por `requireSupabaseAuth`, cliente sujeito a RLS. Cliente privilegiado só em exceções autorizadas, dentro do handler; nunca para leituras comuns/checagem de papel.
+- Layout autenticado e login público; preservar shell e uma única `/`. Autorizar endpoints independentemente da página.
+- Cache por usuário/empresa/filtros; limpar ao sair/trocar empresa. Sem cache público privado, autorização por `localStorage` ou credenciais especiais.
 
 ## 5. Cadastro seguro da Dani
 
-1. Confirmar email, método de entrada, necessidade de perfil, nome/fuso da empresa; nunca pedir senha pelo chat.
-2. Após autorização para implementar, ativar Cloud/provedor. Email/senha requer habilitação explícita; manter confirmação de email, sem autoconfirmação silenciosa.
-3. Dani cria/verifica conta ou aceita convite; vincular pelo UUID verificado, não pelo nome.
+1. Confirmar email/login/perfil e nome/fuso; não pedir senha pelo chat.
+2. Após autorização, ativar Cloud/provedor; habilitar email/senha se escolhido, mantendo confirmação de email.
+3. Conta verificada/convite aceito; vincular por UUID, não nome.
 4. Bootstrap controlado, idempotente e transacional cria empresa inicial, vínculo ativo e papel proprietária. Sem endpoint público de seed e sem dar propriedade a todo cadastro.
 5. Validar com conta normal da Dani e segunda empresa: acesso integral à própria operação, nenhum acesso global.
 
