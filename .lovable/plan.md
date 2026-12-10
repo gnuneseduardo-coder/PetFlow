@@ -1,6 +1,6 @@
 # PetFlow — fundação multi-tenant
 
-## 1. Auditoria do projeto atual
+## 1. Auditoria
 
 **Somente análise:** sem alterações na aplicação, provisionamento ou migrações. Implementação após revisão.
 
