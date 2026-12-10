@@ -108,12 +108,12 @@ Cada etapa: migrações/índices/testes e releitura após salvar. Sem fallback/m
 
 ## 7. Riscos e mitigação
 
-- Vazamento: RLS, FKs compostas, autorização direta e testes negativos.
-- Autoelevação/bootstrap aberto: papéis protegidos e bootstrap restrito/desabilitado.
-- Última owner: bloqueio transacional e teste concorrente.
-- Cache/sessão: isolamento por identidade/empresa, limpeza e testes refresh/saída.
-- Auditoria incompleta/excessiva: atomicidade, minimização e retenção definida.
-- Divergência do código: GitHub/sincronização verificados, Lovable como fluxo principal.
+- Vazamento: RLS/FKs e testes negativos.
+- Autoelevação: papéis protegidos/bootstrap restrito.
+- Última owner: bloqueio e teste concorrente.
+- Sessão/cache: isolamento/limpeza e testes.
+- Auditoria: atomicidade/minimização/retenção.
+- Código divergente: sincronização oficial verificada.
 
 ## 8. Custos potenciais e consumo
 
