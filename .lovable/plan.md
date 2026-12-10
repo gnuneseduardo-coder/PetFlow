@@ -36,11 +36,11 @@ Após autorização, habilitar Cloud/provedor. Email/senha: habilitação explí
 
 | Entidade proposta | Estrutura mínima |
 | --- | --- |
-| Identidades de autenticação | Usuários/credenciais gerenciados pelo Cloud; nenhuma tabela de senhas paralela. |
+| Identidades de autenticação | Identidades/credenciais Cloud; sem senhas paralelas. |
 | `tenants` | UUID, nome, fuso, ativo/arquivado, timestamps. |
 | `tenant_memberships` | UUID, empresa, usuário, ativo/inativo; unicidade empresa/usuário e `(tenant_id,id)`. Nome profissional opcional. |
 | `tenant_member_roles` | Empresa, membership, papel `owner/admin/member`; FK composta ao vínculo. Proposta: um papel vigente por vínculo; separado de perfil/metadados editáveis. |
-| `profiles` — condicional | FK `user_id` à identidade com cascata; nome/avatar/preferências se confirmados. Inicialmente acesso só pelo titular; trigger cria perfil se aprovado. |
+| `profiles` — condicional | FK user_id à identidade com cascata; dados confirmados, acesso próprio e trigger se aprovado. |
 | `audit_events` | UUID, empresa, ator verificado, ação, entidade/id, instante, referência de requisição; append-only, conteúdo mínimo. |
 
 **F001** tabelas/constraints/grants/RLS; **F002** helpers/políticas/transações; **F003** auditoria. Sem acesso permissivo transitório. Testes e recuperação sem apagar dados.
@@ -98,11 +98,11 @@ Cada etapa: migrações/índices/testes e releitura após salvar. Sem fallback/m
 
 ## 6. Decisões pendentes
 
-**Antes da etapa 1:** login; email da Dani para cadastro/convite, não autorização; nome/fuso da empresa; GitHub/sincronização; ativação/orçamento/controles de consumo.
+**Etapa 1:** login; email da Dani para convite, não permissão; empresa/fuso; GitHub; ativação/orçamento/limites.
 
 **Perfil:** precisam armazenar nome/avatar/preferências ou outros dados de usuário? Define `profiles`, nunca papéis. Confirmar delegação de admin e visibilidade de equipe/auditoria.
 
-**Operação:** um/vários tutores por pet; avulsos/múltiplos atendimentos por reserva; profissionais/capacidade/sobreposição; cancelamento/falta/remarcação/transições; registros que colaboradoras consultam/editam. Status do protótipo não validam regras.
+**Operação:** tutores por pet, avulsos/atendimentos por reserva, profissionais/capacidade, cancelamento/falta/remarcação/status e escopo das colaboradoras. Status demo não define regras.
 
 **Financeiro:** faturamento/recebido/a receber; competência versus caixa; baixas parciais, despesas, descontos, cancelamentos/estornos e meios de pagamento. Números demo não definem fórmulas. Confirmar contatos necessários, exclusão, arquivamento e retenção.
 
@@ -117,7 +117,7 @@ Cada etapa: migrações/índices/testes e releitura após salvar. Sem fallback/m
 
 ## 8. Custos potenciais e consumo
 
-Separar **desenvolvimento/revisões (Build)** de **execução (Run/Cloud)**. Planejamento pode consumir créditos; não medimos saldo, custo atual, cobertura ou pagamentos. Cloud desconectado não prova custo total zero.
+**Build:** desenvolvimento/revisões. **Run/Cloud:** execução. Plano pode consumir créditos; saldo/custo/cobertura/pagamentos não medidos. Cloud desconectado não prova custo zero.
 
 Ativação pode gerar consumo de banco/instância, storage, rede, compute/auth e testes. Auditoria cresce com alterações. Sem IA/Realtime/integrações/polling contínuo previstos.
 
@@ -125,7 +125,7 @@ Sem plano/tarifas/workload, custo mensal desconhecido. Modelar usuários/acessos
 
 Conferir tarifas/instância e alertas/limites disponíveis; recarga automática só autorizada. Bloqueio pode interromper login/dados, sem teto instantâneo garantido. Usar paginação/índices/cache privado.
 
-Fontes: [uso](https://docs.lovable.dev/features/project-usage), [créditos](https://docs.lovable.dev/introduction/credits-and-usage), [limites](https://docs.lovable.dev/features/usage-limits-and-alerts). Reconferir termos antes de ativar.
+Fontes oficiais: [uso](https://docs.lovable.dev/features/project-usage), [créditos](https://docs.lovable.dev/introduction/credits-and-usage), [limites](https://docs.lovable.dev/features/usage-limits-and-alerts). Reconferir termos antes de ativar.
 
 ## 9. Critérios de aceite da etapa 1
 
