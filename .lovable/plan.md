@@ -4,32 +4,25 @@
 
 **Somente análise:** nenhum código da aplicação foi alterado, serviço provisionado ou migração executada. Implementação depende da revisão deste plano.
 
-| Área verificada | Estado atual |
-| --- | --- |
-| Estrutura | TanStack Start, React 19, TypeScript, Router/Query e Tailwind. `PetFlowShell` envolve `Outlet` na raiz; sete destinos em arquivos próprios. |
-| Dashboard | Interface construída com imagem, indicadores, tabela, filtro local, quadro de status, alertas e ações rápidas. |
-| Dados | Cinco pets em array local. Indicadores, contagens e financeiro escritos separadamente, sem agregações reais nem reconciliação garantida. |
-| Identidade | Saudação, avatar e “Studio Pet da Dani” ilustrativos, sem conta/empresa cadastrada. Data atualizada no navegador. |
-| Formulários | `DemoForm` mostra sucesso local sem salvar, enviar ou atualizar agenda. Serviços e data inicial são demonstrativos. |
-| Outras telas | Agenda, clientes/pets, atendimentos, financeiro, serviços e configurações usam `PlaceholderPage`, sem funções operacionais. |
-| Busca/notificações | Busca filtra destinos; notificações são fictícias. Sem integrações externas. |
-| Visual | Tokens em `src/styles.css`, regras desktop/mobile, foco e redução de movimento. Preservar; sem nova inspeção visual em navegador nesta análise. |
-| Dados/acesso | Inventário sem integrações, migrações ou funções de negócio. Configuração informada confirma Cloud não conectado. Servidor tem erros/CSRF, não autorização operacional. |
-| Testes | Um teste de resolução de `/`; sem cobertura de negócio/isolamento. Não executado nesta auditoria estática. |
+**Existente:** TanStack Start/React/TypeScript, Router/Query, Tailwind; shell compartilhado com sete rotas. Dashboard visual, filtro local, ações e formulários; tokens, regras desktop/mobile, foco e redução de movimento.
 
-Remotos locais da infraestrutura Lovable **não comprovam conexão ao GitHub oficial**. Confirmar sincronização. A regra atual de demonstração sem persistência será atualizada explicitamente apenas para módulos que se tornarem reais.
+**Demo:** cinco pets locais; indicadores/contagens/financeiro separados, sem agregações reais. Dani/empresa/avatar ilustrativos. Formulários só mostram sucesso; outras seis telas são placeholders. Busca filtra destinos e notificações são fictícias.
+
+**Fundação:** sem integrações/migrações/funções de negócio no inventário; Cloud não conectado conforme configuração informada. Servidor tem erros/CSRF, não autorização operacional. Um teste de resolução de `/`, sem cobertura de isolamento. Auditoria estática: não executou testes nem repetiu inspeção visual.
+
+Remotos Lovable não comprovam GitHub oficial; confirmar sincronização. Atualizar a regra de não persistência somente para módulos que se tornarem reais.
 
 ## 2. Direção recomendada
 
-Banco relacional compartilhado no **Lovable Cloud**, empresa explícita em cada registro operacional e RLS obrigatório. Começar com uma empresa, usando a arquitetura das futuras empresas.
+Banco relacional compartilhado no **Lovable Cloud**, com empresa em cada registro operacional e RLS. Mesma arquitetura para Dani e futuras empresas.
 
-Separar **identidade**, **vínculo ativo** e **papel por vínculo**. Uma conta poderá participar de várias empresas com permissões diferentes. Empresa selecionada orienta a interface, não concede acesso. Dani não será administradora global do SaaS.
+Separar identidade, vínculo ativo e papel por vínculo. Uma conta pode participar de várias empresas. Seleção na interface não concede acesso; Dani não terá papel global.
 
-Fora desta fundação: cobrança SaaS, acesso global de suporte e integrações de WhatsApp/pagamentos.
+Fora: cobrança SaaS, suporte global e integrações externas.
 
 ## 3. Modelo relacional — detalhes técnicos
 
-Tabelas propostas, não existentes. UUIDs, criação/atualização e autoria onde aplicável. Toda tabela operacional terá `tenant_id NOT NULL` e índices por empresa/consulta.
+Tabelas propostas; UUIDs, timestamps/autoria; `tenant_id NOT NULL` e índices em todas as tabelas operacionais.
 
 | Tabela | Campos e relações essenciais |
 | --- | --- |
@@ -50,9 +43,9 @@ Tabelas propostas, não existentes. UUIDs, criação/atualização e autoria ond
 | `financial_settlements` — condicional | Empresa, lançamento, valor, instante e meio de pagamento opcional. Recomendado para baixas parciais; confirmar antes da migração financeira. |
 | `audit_events` | Empresa, autor, ação, entidade/id e instante das alterações sensíveis. Escrita confiável sem senhas/tokens ou dados pessoais desnecessários. |
 
-**Integridade:** pais com `UNIQUE (tenant_id, id)`; FKs compostas em todas as relações, inclusive responsáveis/itens/financeiro. Exemplo: `pets(tenant_id, tutor_id) → tutors(tenant_id, id)`. Relações opcionais exigem colunas coerentes. Conhecer um UUID não permite relacionar empresas diferentes.
+**Integridade:** `UNIQUE (tenant_id, id)` nos pais e FKs compostas em todas as relações, inclusive responsáveis/financeiro: `pets(tenant_id, tutor_id) → tutors(tenant_id, id)`. Pares opcionais coerentes bloqueiam vínculos cruzados.
 
-`tenant_id` imutável em UPDATE; autoria confiável. Preferir arquivamento e FKs restritivas para preservar histórico; exclusão/retenção a confirmar. Instantes com timezone; “hoje” calculado no fuso da empresa.
+Empresa imutável em UPDATE; autoria confiável; arquivamento/FKs restritivas preservam histórico. Exclusão/retenção a confirmar; “hoje” usa o fuso da empresa.
 
 ## 4. Permissões e isolamento
 
@@ -68,7 +61,7 @@ Tabelas propostas, não existentes. UUIDs, criação/atualização e autoria ond
 | Gerir equipe | Sim | Proposta: só colaboradoras; confirmar | Não |
 | Transferir propriedade/encerrar empresa | Com salvaguardas | Não | Não |
 
-**Nenhum papel acessa empresa sem vínculo ativo.** Dani terá acesso integral às consultas e registros da operação dela, respeitando integridade do histórico. Administradora de empresa não administra o SaaS.
+**Sem vínculo ativo, nenhum acesso.** Dani consulta/gerencia toda sua operação, preservando histórico; administradora não administra o SaaS.
 
 ### RLS e defesa em profundidade — detalhes técnicos
 
@@ -90,7 +83,7 @@ Tabelas propostas, não existentes. UUIDs, criação/atualização e autoria ond
 4. Bootstrap controlado, idempotente e transacional cria empresa inicial, vínculo ativo e papel proprietária. Sem endpoint público de seed e sem dar propriedade a todo cadastro.
 5. Validar com conta normal da Dani e segunda empresa: acesso integral à própria operação, nenhum acesso global.
 
-Futuras gestoras reutilizam criação transacional e convite autorizado, sem exceção exclusiva para Dani.
+Futuras gestoras usam o mesmo fluxo, sem exceção para Dani.
 
 ## 6. Sequência de implementação e migrações
 
@@ -103,7 +96,7 @@ Futuras gestoras reutilizam criação transacional e convite autorizado, sem exc
 7. **005 — financeiro:** lançamentos/baixas se aprovadas; definir fórmulas antes de trocar resumo/pendências.
 8. **Consolidação:** identidade/empresa, busca/alertas reais, testes desktop/mobile e revisão de segurança antes do uso real.
 
-Cada etapa inclui validações, índices, testes e leitura de volta após salvar. Em módulo real, ausência vira estado vazio e falha vira erro: **nunca fallback para mocks**. Durante transição, sinalizar módulos demo, sem misturar totais reais/fictícios. Seeds só em testes/SQL explícito. Migrações versionadas, aditivas quando possível, com recuperação e sem apagar histórico automaticamente.
+Cada etapa: validações, índices, testes e leitura após salvar. **Sem fallback para mocks**: vazio e erro explícitos. Sinalizar módulos demo sem misturar totais. Seeds somente em testes/SQL. Migrações versionadas/aditivas, com recuperação e preservação do histórico.
 
 ## 7. Confirmações necessárias
 
@@ -117,4 +110,4 @@ Cada etapa inclui validações, índices, testes e leitura de volta após salvar
 
 ## 8. Critérios de aceite
 
-Testar duas empresas, proprietárias, colaboradora e pessoa sem vínculo: impedir SELECT/INSERT/UPDATE/DELETE cruzados, FKs cruzadas, troca de `tenant_id`, autoelevação, reativação e acesso após revogação. Testar API/funções, não só botões. Confirmar cache isolado, histórico imutável, concorrência na última proprietária e rollback composto. Dani deve cadastrar tutor/pet, agendar, registrar atendimento/lançamento e encontrar tudo novamente na interface. Nenhum dado demonstrativo vira registro real.
+Com duas empresas, proprietárias, colaboradora e pessoa sem vínculo: testar CRUD/FKs cruzados, troca de empresa, autoelevação, reativação e revogação via API/funções. Verificar cache, histórico, última proprietária em concorrência e rollback. Dani cadastra tutor/pet, agenda, registra atendimento/financeiro e relê na interface; nenhum mock vira registro real.
