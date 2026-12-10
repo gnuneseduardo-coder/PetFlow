@@ -2,7 +2,7 @@
 
 ## 1. Auditoria do projeto atual
 
-**Somente análise:** nenhum código da aplicação foi alterado, serviço provisionado ou migração executada. Implementação depende da revisão deste plano.
+**Somente análise:** sem alterações na aplicação, provisionamento ou migrações. Implementação após revisão.
 
 **Existente:** TanStack Start/React/TypeScript, Router/Query, Tailwind; shell compartilhado com sete rotas. Dashboard visual, filtro local, ações e formulários; tokens, regras desktop/mobile, foco e redução de movimento.
 
@@ -83,7 +83,7 @@ Empresa imutável em UPDATE; autoria confiável; arquivamento/FKs restritivas pr
 4. Bootstrap controlado/idempotente/transacional cria empresa, vínculo e propriedade; sem seed público ou promoção automática.
 5. Validar com conta normal da Dani e segunda empresa: acesso integral à própria operação, nenhum acesso global.
 
-Futuras gestoras usam o mesmo fluxo, sem exceção para Dani.
+Mesmo fluxo para futuras gestoras.
 
 ## 6. Sequência de implementação e migrações
 
