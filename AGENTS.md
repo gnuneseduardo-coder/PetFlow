@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the shared PetFlow navigation in the root shell and each destination in its own file route so navigation and page metadata remain consistent.
+- Keep prototype forms and data browser-only and nonpersistent so demonstration input never becomes stored personal data.
+- Define the visual system in src/styles.css and use semantic design tokens so the interface stays consistent across screen sizes.
