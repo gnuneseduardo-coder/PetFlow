@@ -1,4 +1,4 @@
-# PetFlow — execução por etapas: aprovação da etapa 1
+# PetFlow — aprovação da etapa 1
 
 ## 1. Limites desta revisão
 
