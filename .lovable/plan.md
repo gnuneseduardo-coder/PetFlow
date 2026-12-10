@@ -59,17 +59,17 @@ Após autorização, habilitar Cloud/provedor. Email/senha: habilitação explí
 
 Proposta conservadora, não política operacional definitiva. Dani terá acesso integral aos futuros módulos próprios; admin não administra SaaS.
 
-- RLS em toda tabela pública; sem acesso operacional anônimo. Na mesma migração: `CREATE TABLE → GRANT` mínimo a `authenticated` e necessário a `service_role → ENABLE RLS → políticas`. Grants não substituem RLS.
-- Helpers conferem `auth.uid()`, empresa ativa, vínculo ativo e papel no banco. Nunca confiar em tenant enviado, nome/email ou `localStorage`. Anti-recursão: `SECURITY DEFINER` limitado, caminho fixo e execução revogada de `public/anon`.
-- SELECT exige permissão; INSERT `WITH CHECK`; UPDATE `USING` + `WITH CHECK`; DELETE não liberado sem necessidade aprovada. Empresa imutável; FKs compostas `(tenant_id,id)` bloqueiam vínculos cruzados. Sem políticas sobrepostas.
-- Bloquear escrita direta de papéis/reativação/auditoria. Gestão autorizada e transacional; bloqueio concorrente impede remover/desativar/rebaixar a última owner. Preservar histórico após revogação.
-- `createServerFn` com `requireSupabaseAuth` e cliente da sessão sujeito a RLS. Endpoint autoriza independentemente da página. Cliente privilegiado só em exceções autorizadas, dentro do handler; nunca para leituras comuns ou checagem de papéis.
+- RLS sem acesso anônimo. Na mesma migração: `CREATE TABLE → GRANT` mínimo para authenticated/service_role → `ENABLE RLS → políticas`.
+- Helpers: `auth.uid()`, empresa/vínculo ativo e papel no banco; nunca tenant enviado/nome/email/localStorage. Anti-recursão: SECURITY DEFINER limitado, caminho fixo, execução revogada de public/anon.
+- SELECT autorizado; INSERT WITH CHECK; UPDATE USING/WITH CHECK; DELETE só se aprovado. Tenant imutável, FKs compostas `(tenant_id,id)`; sem políticas sobrepostas.
+- Sem escrita direta de papéis/reativação/auditoria. Gestão transacional autorizada protege última owner em concorrência e preserva histórico.
+- createServerFn/requireSupabaseAuth com cliente sujeito a RLS. Autorizar endpoint além da página. Cliente privilegiado só em exceções autorizadas no handler, não leituras/checagem de papel.
 
 ### 1E. Sessão e contexto de empresa
 
 Layout privado/login público; shell e única `/`. Cabeçalho com sessão/saída; dashboard ainda demo.
 
-Preservar CSRF; adicionar middleware de bearer sem substituir proteções. Sessão revalidada, uma assinatura central de mudanças de identidade. Saída cancela consultas, limpa cache, encerra sessão e substitui histórico. Cache por usuário/empresa/filtros; limpar na troca de empresa; respostas privadas sem cache público. Revogação bloqueia próximas chamadas e limpa conteúdo quando detectada, sem prometer apagar dados já vistos.
+Preservar CSRF e adicionar bearer; revalidar sessão, listener único. Saída cancela consultas/limpa cache/encerra sessão/substitui histórico. Cache por usuário/empresa/filtros, limpo na troca; sem cache público privado. Revogação bloqueia novas chamadas, não apaga dados já vistos.
 
 ### 1F. Bootstrap seguro da Dani
 
@@ -119,22 +119,22 @@ Cada etapa: migrações/índices/testes e releitura após salvar. Sem fallback/m
 
 Separar **desenvolvimento/revisões (Build)** de **execução (Run/Cloud)**. Planejamento pode consumir créditos; não medimos saldo, custo atual, cobertura ou pagamentos. Cloud desconectado não prova custo total zero.
 
-Após ativação autorizada, banco/instância, armazenamento, rede, computação e autenticação podem gerar consumo. Auditoria cresce com alterações; testes/ambientes adicionais também consomem recursos. Sem IA, Realtime, integrações ou polling contínuo previstos.
+Ativação pode gerar consumo de banco/instância, storage, rede, compute/auth e testes. Auditoria cresce com alterações. Sem IA/Realtime/integrações/polling contínuo previstos.
 
 Sem plano/tarifas/workload, custo mensal desconhecido. Modelar usuários/acessos/consultas/auditoria/bytes/instância; medir depois. Sem presumir franquia, gratuidade ou preço por usuário.
 
-Antes de ativar: conferir preços/estimativa da instância; definir alertas/limites quando disponíveis; recarga automática só autorizada. Bloqueio de consumo pode interromper login/dados e não garante teto instantâneo. Paginação/índices/cache privado reduzem trabalho sem abrir mão da segurança.
+Conferir tarifas/instância e alertas/limites disponíveis; recarga automática só autorizada. Bloqueio pode interromper login/dados, sem teto instantâneo garantido. Usar paginação/índices/cache privado.
 
 Fontes: [uso](https://docs.lovable.dev/features/project-usage), [créditos](https://docs.lovable.dev/introduction/credits-and-usage), [limites](https://docs.lovable.dev/features/usage-limits-and-alerts). Reconferir termos antes de ativar.
 
 ## 9. Critérios de aceite da etapa 1
 
-1. Dani entra com conta real verificada e relê empresa/membership/owner; bootstrap repetido não duplica nem concede acesso global.
+1. Dani entra e relê empresa/membership/owner com conta real; bootstrap idempotente, sem acesso global.
 2. Duas empresas, owners distintos, member e pessoa sem vínculo: CRUD/FKs cruzados e tenant forjado bloqueados via API/funções, não só botões.
 3. Autoelevação, reativação, troca de empresa no registro, acesso anônimo, auditoria adulterada e retirada concorrente da última owner bloqueados.
 4. Revogação bloqueia novas chamadas; troca/saída limpa cache; refresh conserva sessão válida; voltar após sair não expõe dados privados.
 5. Mutações sensíveis auditadas corretamente; falha causa rollback; histórico só para autorizados.
 6. Identidade B/dashboard preservados desktop/mobile; entrada/saída funcionam e demo permanece identificada, sem cadastros operacionais reais.
-7. Migrações/testes/revisão de segurança documentados; sem erros de compilação/runtime. Consumo observado com janela explícita, sem extrapolar mensalidade de teste curto.
+7. Migrações/testes/segurança documentados, sem erros. Consumo com janela explícita, sem extrapolar mensalidade.
 
 **Próximo marco:** aprovar etapa 1 e resolver dependências antes da execução; demais etapas/publicação exigem nova aprovação.
