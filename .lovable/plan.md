@@ -1,143 +1,140 @@
-# PetFlow — execução por etapas e aprovação da etapa 1
+# PetFlow — execução por etapas: aprovação da etapa 1
 
-## 1. Auditoria
+## 1. Limites desta revisão
 
-**Esta revisão não autoriza execução:** sem alterações na aplicação, Cloud, banco, SQL, commits ou publicação. Apenas este documento de plano é atualizado; `roadmap.md` e demais arquivos permanecem intactos. A aprovação solicitada cobre somente a etapa 1, após resolver suas dependências.
+**Somente planejamento:** sem alterar aplicação, provisionar Cloud/banco, executar SQL, fazer commits ou publicar. Apenas este documento é atualizado; `roadmap.md` e demais arquivos permanecem intactos. Aprovação da etapa 1 não autoriza etapas operacionais nem publicação. Ativação exige autorização explícita e dependências resolvidas.
 
-**Existente:** TanStack Start/React/TypeScript, Router/Query, Tailwind; shell compartilhado com sete rotas. Dashboard visual, filtro local, ações e formulários; tokens, regras desktop/mobile, foco e redução de movimento.
+## 2. Estado atual verificado
 
-**Demo:** cinco pets locais; indicadores/contagens/financeiro separados, sem agregações reais. Dani/empresa/avatar ilustrativos. Formulários só mostram sucesso; outras seis telas são placeholders. Busca filtra destinos e notificações são fictícias.
+- TanStack Start, React, TypeScript, Router/Query e Tailwind; shell compartilhado com sete destinos próprios.
+- Dashboard visual, filtro local e formulários demonstrativos. Cinco pets locais; indicadores/contagens/financeiro separados, sem agregações reais. Dani/empresa/avatar ilustrativos; formulários só mostram sucesso.
+- Outras seis telas são placeholders. Busca filtra destinos; notificações fictícias. Sem funções operacionais ou integrações de dados no inventário; Cloud não conectado conforme configuração informada.
+- Servidor tem tratamento de erros e CSRF, não autorização operacional. Um teste de resolução de `/`, sem cobertura multi-tenant. Último sinal consultado: `build OK`; não foram executados testes nem nova inspeção visual nesta análise.
+- Tokens em `src/styles.css`, regras desktop/mobile, foco e redução de movimento. Remotos Lovable não comprovam GitHub oficial; confirmar sincronização.
 
-**Fundação:** sem integrações/migrações/funções de negócio no inventário; Cloud não conectado conforme configuração informada. Servidor tem erros/CSRF, não autorização operacional. Um teste de resolução de `/`, sem cobertura de isolamento. Auditoria estática: não executou testes nem repetiu inspeção visual.
+**Preservar identidade visual B e dashboard atual:** tokens, tipografia, imagem e navegação, sem reconstrução. Não há especificação separada da letra B no histórico consultado; a referência será a interface existente. Ajustes apenas necessários à entrada/saída e contexto de empresa. Atualizar posteriormente a regra de não persistência somente para módulos reais.
 
-Remotos Lovable não comprovam GitHub oficial; confirmar sincronização. Atualizar a regra de não persistência somente para módulos que se tornarem reais. O último sinal de compilação consultado é `build OK`; isso não verifica permissões futuras.
+## 3. Direção arquitetural
 
-## 2. Direção recomendada
+Banco relacional compartilhado no **Lovable Cloud**, empresa em cada registro operacional e RLS obrigatório. Mesma arquitetura para Dani e futuras empresas.
 
-Banco relacional compartilhado no **Lovable Cloud**, com empresa em cada registro operacional e RLS. Mesma arquitetura para Dani e futuras empresas.
+Separar **identidade**, **membership ativo** e **papel por membership**. Uma conta pode participar de várias empresas. Selecionar empresa na interface não concede acesso. Dani terá acesso integral à sua operação como `owner`, nunca administradora global.
 
-Separar identidade, vínculo ativo e papel por vínculo. Uma conta pode participar de várias empresas. Seleção na interface não concede acesso; Dani não terá papel global.
+Fora da etapa 1: cadastros operacionais reais, fórmulas financeiras, cobrança SaaS, suporte global e integrações externas.
 
-Preservar a identidade visual B e o dashboard tal como estão, incluindo tokens, tipografia, imagem e navegação. A letra B não tem uma especificação separada no histórico consultado: a referência é a interface atual, sem reinterpretá-la. Somente ajustes necessários à entrada/saída e ao contexto de empresa.
+## 4. Etapa 1 — execução futura proposta
 
-Fora da etapa 1: módulos operacionais reais, fórmulas financeiras, cobrança SaaS, suporte global e integrações externas.
+### 1A. Dependências e autorização
 
-## 3. Etapa 1 — fundação segura a aprovar
+Confirmar login/perfil, empresa/fuso, identidade verificada da Dani, GitHub/sincronização e autorização de ativação/custos. Lovable permanece principal; Codex apoia revisão, não substitui ambiente. Nenhum serviço é ativado nesta revisão.
 
-### Entregas e ordem de execução futura
+### 1B. Autenticação e conexão
 
-**1A — pré-condições:** confirmar provedor de login, dados de perfil, empresa inicial/fuso, conta verificada da Dani, GitHub oficial/sincronização e autorização de custos/ativação. Atualizar posteriormente as instruções de arquitetura para separar demonstração de dados reais, mantendo Lovable principal e Codex como apoio. Não ativar serviços antes dessas confirmações.
+Após autorização explícita, habilitar Cloud/provedor escolhido. Se email/senha, habilitar explicitamente e manter confirmação de email; incluir recuperação e página pública de redefinição. Não pedir senha pelo chat, criar credenciais fixas ou ativar autoconfirmação silenciosa.
 
-**1B — conexão e identidades:** somente após autorização explícita, habilitar Cloud e provedor escolhido. Email/senha exige habilitação específica; manter confirmação de email. Se escolhido, incluir recuperação e página pública de redefinição. Não pedir senha pelo chat nem criar credenciais fixas.
+### 1C. Migrações de fundação — detalhes técnicos
 
-**1C — migrações de fundação:** tabelas, constraints, grants, helpers, RLS e auditoria antes de qualquer dado real. Dividir versões: F001 empresas/vínculos/papéis e perfil condicional; F002 helpers/políticas e operações transacionais; F003 trilha de auditoria. Não deixar tabelas acessíveis durante a transição: grants com RLS sem políticas permissivas até F002. Validar em ambiente de teste e planejar recuperação sem apagar dados.
-
-**1D — autenticação na aplicação:** entrada/saída, sessão, layout privado e empresa ativa. Preservar o shell compartilhado e uma única rota `/`; login público fora da navegação operacional. O dashboard continua demonstrativo, com números fictícios sinalizados, sem implementar cadastros reais nesta etapa. Cabeçalho passa a refletir sessão e permite sair.
-
-**1E — empresa da Dani:** bootstrap controlado vincula sua identidade verificada como `owner`, sem condição por nome/email. Ver procedimento abaixo.
-
-**1F — validação e entrega:** testes com duas empresas, integração de sessão, chamadas diretas e inspeção desktop/mobile. Entregar migrações versionadas, matriz efetiva de permissões, evidências de testes e instruções de uso/recuperação. Sem publicação automática; aprovação da etapa 1 não autoriza etapas 2–5.
-
-### Modelo mínimo — detalhes técnicos
-
-| Entidade | Campos/constraints propostos |
+| Entidade proposta | Estrutura mínima |
 | --- | --- |
-| Identidades de autenticação | Usuário e credenciais gerenciados pelo Cloud; nenhuma tabela paralela de senhas. |
-| `tenants` | UUID, nome de exibição, fuso, ativo/arquivado, timestamps. |
-| `tenant_memberships` | UUID, `tenant_id`, `user_id`, ativo/inativo; unicidade empresa/usuário e `(tenant_id,id)`. Nome profissional opcional. |
-| `tenant_member_roles` | `tenant_id`, `membership_id`, papel `owner/admin/member`; FK composta ao vínculo. Proposta: um papel vigente por vínculo; nunca em perfil/metadados editáveis. |
-| `profiles` — condicional | `user_id` com FK à identidade e cascata; nome/avatar/preferências se confirmados. Leitura/edição só pelo titular inicialmente. Trigger cria perfil no cadastro se essa tabela for aprovada. |
-| `audit_events` | UUID, empresa, ator verificado, ação, entidade/id, instante e referência de requisição; conteúdo mínimo e sem segredos. Append-only. |
+| Identidades de autenticação | Usuários/credenciais gerenciados pelo Cloud; nenhuma tabela de senhas paralela. |
+| `tenants` | UUID, nome, fuso, ativo/arquivado, timestamps. |
+| `tenant_memberships` | UUID, empresa, usuário, ativo/inativo; unicidade empresa/usuário e `(tenant_id,id)`. Nome profissional opcional. |
+| `tenant_member_roles` | Empresa, membership, papel `owner/admin/member`; FK composta ao vínculo. Proposta: um papel vigente por vínculo; separado de perfil/metadados editáveis. |
+| `profiles` — condicional | FK `user_id` à identidade com cascata; nome/avatar/preferências se confirmados. Inicialmente acesso só pelo titular; trigger cria perfil se aprovado. |
+| `audit_events` | UUID, empresa, ator verificado, ação, entidade/id, instante, referência de requisição; append-only, conteúdo mínimo. |
 
-Membership e papel são distintos: identidade não concede empresa; vínculo ativo não concede gestão. Uma conta pode ter papel diferente em cada empresa. Revogar acesso preserva atribuições históricas; exclusão definitiva/retenção a confirmar.
+Versões propostas: **F001** tabelas/constraints/grants/RLS; **F002** helpers/políticas/operações transacionais; **F003** auditoria. Não deixar acesso permissivo durante transição. Validar em testes, versionar migrações e preparar recuperação sem apagar dados.
 
-### Permissões mínimas da fundação — proposta para aprovação
+### 1D. RLS e permissões — detalhes técnicos
 
-| Ação | Owner | Admin | Member |
+| Ação na própria empresa | Owner | Admin | Member |
 | --- | --- | --- | --- |
-| Ver empresa e próprio vínculo | Sim | Sim | Sim |
+| Ver empresa/próprio vínculo | Sim | Sim | Sim |
 | Ver equipe | Sim | Proposta: sim | Próprio vínculo até confirmação |
-| Alterar empresa/gerir vínculos e papéis | Sim, por operação controlada | Negado até definir delegação | Não |
-| Consultar trilha de auditoria da empresa | Sim | Negado até confirmação | Não |
-| Promover-se/reativar-se diretamente | Não | Não | Não |
-| Transferir propriedade | Operação específica com salvaguardas | Não | Não |
-| Acessar outra empresa sem vínculo ativo | Não | Não | Não |
+| Alterar empresa/gerir vínculos e papéis | Operação controlada | Negado até definir delegação | Não |
+| Ver auditoria | Sim | Negado até confirmação | Não |
+| Transferir propriedade | Com salvaguardas | Não | Não |
+| Autoelevação/reativação direta | Não | Não | Não |
+| Acessar outra empresa sem vínculo | Não | Não | Não |
 
-Essas restrições de admin/member são uma proposta conservadora da etapa 1, não regras definitivas da operação. `Owner` da Dani garante acesso integral à própria empresa; etapas seguintes aplicarão isso aos módulos reais, sem privilégio global.
+Proposta conservadora da fundação, não política operacional definitiva. Owner da Dani terá acesso integral aos módulos reais quando implementados. Admin de empresa não administra o SaaS.
 
-### RLS e autorização — detalhes técnicos
+- RLS em toda tabela pública; sem acesso operacional anônimo. Na mesma migração: `CREATE TABLE → GRANT` mínimo a `authenticated` e necessário a `service_role → ENABLE RLS → políticas`. Grants não substituem RLS.
+- Helpers conferem `auth.uid()`, empresa ativa, vínculo ativo e papel no banco. Nunca confiar em tenant enviado, nome/email ou `localStorage`. Anti-recursão: `SECURITY DEFINER` limitado, caminho fixo e execução revogada de `public/anon`.
+- SELECT exige permissão; INSERT `WITH CHECK`; UPDATE `USING` + `WITH CHECK`; DELETE não liberado sem necessidade aprovada. Empresa imutável; FKs compostas `(tenant_id,id)` bloqueiam vínculos cruzados. Sem políticas sobrepostas.
+- Bloquear escrita direta de papéis/reativação/auditoria. Gestão autorizada e transacional; bloqueio concorrente impede remover/desativar/rebaixar a última owner. Preservar histórico após revogação.
+- `createServerFn` com `requireSupabaseAuth` e cliente da sessão sujeito a RLS. Endpoint autoriza independentemente da página. Cliente privilegiado só em exceções autorizadas, dentro do handler; nunca para leituras comuns ou checagem de papéis.
 
-- RLS em toda tabela pública; sem acesso operacional a `anon`. Cada criação segue na mesma migração: `CREATE TABLE → GRANT` mínimo a `authenticated` e necessário a `service_role → ENABLE RLS → políticas`. Grants não substituem RLS.
-- Helpers conferem `auth.uid()`, empresa, vínculo ativo, empresa ativa e papel no banco. Sem papel global, confiança no tenant enviado ou em `localStorage`. Helpers anti-recursão `SECURITY DEFINER` limitados, caminho de busca fixo e execução revogada de `public/anon`.
-- SELECT exige permissão; INSERT `WITH CHECK`; UPDATE `USING` e `WITH CHECK`; DELETE não liberado sem necessidade aprovada. IDs de empresa imutáveis. FKs compostas `(tenant_id,id)` bloqueiam relações cruzadas. Políticas sem sobreposição e com acesso ao histórico autorizado.
-- Sem escrita direta de papéis, ativação de vínculos ou auditoria pelo navegador. Operações transacionais autorizadas gerem equipe/propriedade; bloqueio concorrente impede remover/desativar/rebaixar a última owner.
-- Funções internas `createServerFn` com `requireSupabaseAuth`, cliente da sessão sujeito a RLS. Autorização no endpoint além do layout. Cliente privilegiado somente em exceções autorizadas, carregado no handler; nunca em leituras comuns ou checagem de papel.
-- Preservar CSRF e registrar middleware de bearer sem substituir proteções existentes. Sessão revalidada; uma assinatura central de mudanças de identidade. Saída cancela consultas, limpa cache, encerra sessão e substitui histórico de navegação.
-- Cache por usuário/empresa/filtros; cancelar/limpar ao trocar empresa. Respostas privadas sem cache público. Revogação bloqueia próximas chamadas e remove conteúdo local quando detectada; não promete apagar dados já vistos pelo usuário.
+### 1E. Sessão e contexto de empresa
 
-### Bootstrap seguro da Dani
+Layout privado e login público fora da navegação operacional; preservar shell e uma única `/`. Cabeçalho reflete sessão e oferece saída. Dashboard continua demo nesta etapa.
 
-Conta criada/verificada → UUID confirmado → operação restrita e transacional cria tenant + membership ativo + papel owner + evento de auditoria.
+Preservar CSRF; adicionar middleware de bearer sem substituir proteções. Sessão revalidada, uma assinatura central de mudanças de identidade. Saída cancela consultas, limpa cache, encerra sessão e substitui histórico. Cache por usuário/empresa/filtros; limpar na troca de empresa; respostas privadas sem cache público. Revogação bloqueia próximas chamadas e limpa conteúdo quando detectada, sem prometer apagar dados já vistos.
 
-Recomendação inicial: bootstrap administrativo de uso controlado, ligado ao UUID previamente validado, idempotente e não disponível como endpoint público. Não concede owner ao primeiro visitante nem por comparação de email. Após concluído, revogar/desabilitar a capacidade de bootstrap; preservar evidência sem segredos. Dani usa sessão normal e as mesmas políticas das futuras gestoras.
+### 1F. Bootstrap seguro da Dani
 
-A futura adesão autônoma criará empresa/vínculo/owner atomicamente para a pessoa autenticada; sua liberação não faz parte da etapa 1. Convites/gestão de equipe requerem autorização e confirmação da política antes de habilitar a interface.
+Conta verificada → UUID confirmado → operação restrita/transacional cria empresa + membership ativo + owner + auditoria.
 
-### Trilha de auditoria
+Bootstrap administrativo controlado, idempotente e vinculado ao UUID previamente validado; não exposto como endpoint público. Sem owner por email/nome, primeiro visitante ou todo novo cadastro. Após uso, desabilitar/revogar capacidade de bootstrap. Dani usa sessão normal e as mesmas políticas das futuras gestoras.
 
-Registrar criação de empresa, bootstrap, mudança de dados de empresa, vínculos/papéis, revogação e transferência. Auditoria das mutações na mesma transação, com ator/empresa confiáveis; falha de auditoria impede confirmar alteração sensível. Eventos não editáveis/excluíveis pelo cliente, inclusive owner.
+Adesão autônoma futura criará empresa/vínculo/owner atomicamente para a pessoa autenticada; liberar esse fluxo e convites não faz parte desta etapa sem política aprovada.
 
-Falhas de login/acesso usam registros de segurança adequados, separados da transação revertida. Não registrar senhas, tokens ou contatos desnecessários. Retenção/exportação dependem de confirmação; auditoria append-only na aplicação não é alegação de inviolabilidade contra administradores da infraestrutura.
+### 1G. Auditoria e validação
 
-## 4. Próximas etapas — não autorizadas nesta aprovação
+Auditar criação/bootstrap, alterações de empresa, vínculos/papéis, revogação e transferência. Evento de mutação na mesma transação; falha de auditoria provoca rollback. Ator/empresa confiáveis; cliente, inclusive owner, não edita/exclui eventos.
 
-- **Etapa 2:** tutores, pets e serviços, com `tenant_id`, FKs compostas, RLS e formulários reais. Tutor não é conta com login. Relação tutor/pet ainda a definir.
-- **Etapa 3:** agendamentos/itens e atendimentos/itens/eventos de histórico. Snapshots preservam preços/serviços passados. Número de serviços, profissionais e atendimentos por reserva a confirmar.
-- **Etapa 4:** lançamentos receita/despesa e baixas se necessárias; centavos inteiros. Competência/caixa, parcialidade e fórmulas a confirmar.
-- **Etapa 5:** substituir indicadores, quadro, alertas e busca gradualmente pelas mesmas fontes reais, sem refazer dashboard.
+Falhas de login/acesso usam registros de segurança separados da transação revertida. Sem senhas/tokens/contatos desnecessários. Retenção/exportação a confirmar. Append-only não significa inviolabilidade contra administradores da infraestrutura.
 
-Cada etapa terá migrações versionadas, índices, testes e leitura após salvar. Em módulo real, vazio/erro explícito, nunca fallback fictício. Não migrar mocks como dados reais nem misturar totais demo/reais. Seeds só em testes/SQL explícito.
+Entregar migrações, matriz efetiva, testes e instruções de uso/recuperação. Verificar sessão real e desktop/mobile antes do aceite; sem publicação automática.
 
-## 5. Dependências e decisões pendentes
+## 5. Etapas posteriores — não autorizadas agora
 
-**Antes da etapa 1:** método de login; email da Dani para cadastro/convite, sem usá-lo como permissão; nome/fuso da empresa; GitHub oficial e sincronização; autorização de Cloud e orçamento/controles disponíveis.
+- **2 — cadastros:** tutores, pets e serviços com `tenant_id`, FKs/RLS e formulários reais. Tutor não é login; relação tutor/pet a confirmar.
+- **3 — agenda/atendimentos:** reservas/itens, sessões/itens e eventos de histórico; snapshots preservam serviços/preços. Quantidades e regras de fluxo a confirmar.
+- **4 — financeiro:** lançamentos receita/despesa e baixas se necessárias; centavos inteiros. Fórmulas e política a confirmar.
+- **5 — dashboard:** substituir indicadores/quadro/alertas/busca pelas mesmas fontes reais, gradualmente, sem refazer visual.
 
-**Pergunta obrigatória sobre perfil:** precisam armazenar nome de exibição, avatar, preferências ou outros dados de usuário? Define `profiles`; papéis permanecem separados. Definir também delegação a admin, visibilidade da equipe e acesso à auditoria antes de ampliar permissões.
+Cada etapa: migrações versionadas, índices, testes e leitura após salvar. Em módulo real, vazio/erro explícito; nunca fallback fictício nem mistura de totais. Não migrar mocks como dados reais. Seeds só em testes/SQL explícito.
 
-**Antes das etapas operacionais:** tutores por pet; atendimentos avulsos/múltiplos por reserva; profissionais/capacidade/sobreposição; cancelamento/falta/remarcação e transições de status; quais registros colaboradoras consultam/editam.
+## 6. Decisões pendentes
 
-**Antes do financeiro:** faturamento/recebido/a receber; competência versus caixa; baixas parciais, despesas, descontos, cancelamentos/estornos e meios de pagamento. Os números do protótipo não definem fórmulas. Confirmar contatos necessários, exclusão, arquivamento e retenção.
+**Antes da etapa 1:** login; email da Dani para cadastro/convite, não autorização; nome/fuso da empresa; GitHub/sincronização; ativação/orçamento/controles de consumo.
 
-## 6. Riscos e mitigação
+**Pergunta sobre perfil:** precisam armazenar nome de exibição, avatar, preferências ou outros dados de usuário? Define `profiles`; papéis separados. Confirmar delegação de admin, visibilidade de equipe e auditoria antes de ampliar permissões.
 
-- Vazamento entre empresas: RLS + FKs compostas + autorização direta + testes negativos.
-- Autoelevação/bootstrap aberto: papéis protegidos, bootstrap restrito e desabilitado após uso.
-- Perda da última owner: transação com bloqueio concorrente e teste de transferência/revogação.
-- Dados privados no cache/dashboard: chave por identidade/empresa, limpeza e demonstração isolada.
-- Login/retorno quebrado: layout privado correto, confirmação/recuperação e teste de refresh/saída.
-- Trilha incompleta ou excessiva: mutações auditadas atomicamente, minimização e retenção definida.
-- Divergência GitHub/Lovable: verificar sincronização e manter um fluxo oficial antes de implementar.
+**Operação:** um/vários tutores por pet; avulsos/múltiplos atendimentos por reserva; profissionais/capacidade/sobreposição; cancelamento/falta/remarcação/transições; registros que colaboradoras consultam/editam. Status do protótipo não validam regras.
 
-## 7. Custos potenciais e consumo
+**Financeiro:** faturamento/recebido/a receber; competência versus caixa; baixas parciais, despesas, descontos, cancelamentos/estornos e meios de pagamento. Números demo não definem fórmulas. Confirmar contatos necessários, exclusão, arquivamento e retenção.
 
-Separar **desenvolvimento/revisões (Build)** de **execução (Run/Cloud)**. Esta análise pode consumir créditos de desenvolvimento; não medimos saldo, custos atuais, cobertura ou pagamentos. Cloud desconectado não prova custo total zero.
+## 7. Riscos e mitigação
 
-Após ativação autorizada, banco/instância, armazenamento, rede, computação e autenticação podem gerar consumo. Auditoria cresce com alterações; testes/ambientes adicionais também podem consumir recursos. Sem IA, Realtime, integrações ou polling contínuo previstos nesta etapa.
+- Vazamento: RLS, FKs compostas, autorização direta e testes negativos.
+- Autoelevação/bootstrap aberto: papéis protegidos e bootstrap restrito/desabilitado.
+- Última owner: bloqueio transacional e teste concorrente.
+- Cache/sessão: isolamento por identidade/empresa, limpeza e testes refresh/saída.
+- Auditoria incompleta/excessiva: atomicidade, minimização e retenção definida.
+- Divergência do código: GitHub/sincronização verificados, Lovable como fluxo principal.
 
-Não há valor mensal confiável sem plano, tarifas vigentes e workload. Dimensionar por usuários ativos, acessos/dia, consultas, alterações auditadas, bytes/retenção e capacidade da instância; acompanhar consumo após validação. Não presumir franquias temporárias, gratuidade ou cobrança por usuário.
+## 8. Custos potenciais e consumo
 
-Antes de ativar: conferir preços/estimativa da instância e recursos do plano; definir alertas/limites por projeto quando disponíveis e recarga automática apenas com autorização. Bloqueio de consumo pode interromper login/dados; limite não garante teto instantâneo. Reduzir leituras com paginação/índices e cache privado, sem comprometer segurança.
+Separar **desenvolvimento/revisões (Build)** de **execução (Run/Cloud)**. Planejamento pode consumir créditos; não medimos saldo, custo atual, cobertura ou pagamentos. Cloud desconectado não prova custo total zero.
 
-Fontes oficiais: [uso do projeto](https://docs.lovable.dev/features/project-usage), [créditos](https://docs.lovable.dev/introduction/credits-and-usage), [limites/alertas](https://docs.lovable.dev/features/usage-limits-and-alerts). Preços/benefícios devem ser reconferidos antes da ativação.
+Após ativação autorizada, banco/instância, armazenamento, rede, computação e autenticação podem gerar consumo. Auditoria cresce com alterações; testes/ambientes adicionais também consomem recursos. Sem IA, Realtime, integrações ou polling contínuo previstos.
 
-## 8. Critérios de aceite da etapa 1
+Sem plano/tarifas/workload não há mensalidade confiável. Dimensionar por usuários ativos, acessos, consultas, alterações auditadas, bytes/retenção e instância; acompanhar após validação. Não presumir franquias temporárias, gratuidade ou preço por usuário.
 
-1. Dani entra com conta real verificada, relê sua empresa/membership e papel owner; bootstrap repetido não duplica registros nem concede acesso global.
-2. Duas empresas, owners distintos, member e pessoa sem vínculo: testar CRUD/FKs cruzados e tenant forjado por API/funções, não só botões; zero acesso indevido.
-3. Bloquear autoelevação/reativação, mudança de empresa em registro, acesso anônimo, auditoria adulterada e retirada concorrente da última owner.
-4. Revogação bloqueia novas chamadas; troca de empresa/saída limpa cache; refresh conserva sessão válida; voltar após saída não expõe dados privados.
-5. Cada mutação sensível gera evento correto; falha provoca rollback. Histórico permanece consultável apenas a quem tem permissão.
-6. Identidade visual B/dashboard preservados em desktop/mobile; login/saída funcionam; demo segue identificada sem cadastros operacionais reais.
-7. Migrações/testes/revisão de segurança documentados; sem erros de compilação/runtime. Consumo observado em janela identificada, sem prometer custo mensal a partir de teste curto.
+Antes de ativar: conferir preços/estimativa da instância; definir alertas/limites quando disponíveis; recarga automática só autorizada. Bloqueio de consumo pode interromper login/dados e não garante teto instantâneo. Paginação/índices/cache privado reduzem trabalho sem abrir mão da segurança.
 
-**Limite de aprovação:** revisar e aprovar esta etapa 1 primeiro. Ativação/execução somente depois da autorização explícita e dependências resolvidas; nenhuma publicação ou etapa operacional automática.
+Fontes: [uso](https://docs.lovable.dev/features/project-usage), [créditos](https://docs.lovable.dev/introduction/credits-and-usage), [limites](https://docs.lovable.dev/features/usage-limits-and-alerts). Reconferir termos antes de ativar.
+
+## 9. Critérios de aceite da etapa 1
+
+1. Dani entra com conta real verificada e relê empresa/membership/owner; bootstrap repetido não duplica nem concede acesso global.
+2. Duas empresas, owners distintos, member e pessoa sem vínculo: CRUD/FKs cruzados e tenant forjado bloqueados via API/funções, não só botões.
+3. Autoelevação, reativação, troca de empresa no registro, acesso anônimo, auditoria adulterada e retirada concorrente da última owner bloqueados.
+4. Revogação bloqueia novas chamadas; troca/saída limpa cache; refresh conserva sessão válida; voltar após sair não expõe dados privados.
+5. Mutações sensíveis auditadas corretamente; falha causa rollback; histórico só para autorizados.
+6. Identidade B/dashboard preservados desktop/mobile; entrada/saída funcionam e demo permanece identificada, sem cadastros operacionais reais.
+7. Migrações/testes/revisão de segurança documentados; sem erros de compilação/runtime. Consumo observado com janela explícita, sem extrapolar mensalidade de teste curto.
+
+**Próximo marco:** aprovar o escopo da etapa 1 e resolver suas dependências antes de autorizar execução. Etapas operacionais e publicação exigem novas aprovações.
