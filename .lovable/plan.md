@@ -80,14 +80,14 @@ Empresa imutável em UPDATE; autoria confiável; arquivamento/FKs restritivas pr
 1. Confirmar email/login/perfil e nome/fuso; não pedir senha pelo chat.
 2. Após autorização, ativar Cloud/provedor; habilitar email/senha se escolhido, mantendo confirmação de email.
 3. Conta verificada/convite aceito; vincular por UUID, não nome.
-4. Bootstrap controlado, idempotente e transacional cria empresa inicial, vínculo ativo e papel proprietária. Sem endpoint público de seed e sem dar propriedade a todo cadastro.
+4. Bootstrap controlado/idempotente/transacional cria empresa, vínculo e propriedade; sem seed público ou promoção automática.
 5. Validar com conta normal da Dani e segunda empresa: acesso integral à própria operação, nenhum acesso global.
 
 Futuras gestoras usam o mesmo fluxo, sem exceção para Dani.
 
 ## 6. Sequência de implementação e migrações
 
-1. **Confirmações/GitHub:** resolver decisões e verificar repositório oficial/sincronização. Lovable principal; Codex como apoio de revisão, sem substituir ambiente ou alterar schema fora do fluxo gerenciado.
+1. **Confirmações/GitHub:** verificar decisões e sincronização oficial. Lovable principal; Codex apoia revisão, sem substituir o ambiente.
 2. **001 — fundação:** ativar Cloud; empresas, vínculos, papéis, helpers, auditoria, grants/RLS. Perfil/trigger só se confirmado. Testar isolamento antes dos dados reais.
 3. **Acesso:** entrada/saída, recuperação se email/senha, contexto de empresa e bootstrap da Dani. Não migrar mocks como registros reais.
 4. **002 — cadastros:** tutores, pets e serviços com FKs/grants/RLS; substituir telas/formulários correspondentes.
@@ -102,11 +102,11 @@ Cada etapa: validações, índices, testes e leitura após salvar. **Sem fallbac
 
 - **Perfis:** precisam armazenar nome de exibição, avatar, preferências ou outros dados de usuário? Define `profiles`; papéis ficam separados.
 - **Dani/empresa:** email, login, nome real e fuso; nome atual é ilustrativo.
-- **Equipe:** agenda inteira ou atribuídos; edição de cadastros/preços/financeiro; papéis que administradoras podem gerir.
+- **Equipe:** visibilidade, edição de cadastros/preços/financeiro e gestão de papéis.
 - **Operação:** um/vários tutores por pet; avulsos/múltiplos atendimentos por reserva; profissionais; capacidade/sobreposição; cancelamento/falta/remarcação e transições. Os cinco status visuais não validam essas regras.
 - **Financeiro:** faturamento/recebido/a receber; competência versus caixa; baixas parciais, despesas, descontos, cancelamentos/estornos e meios de pagamento. R$ 685/R$ 560/R$ 125 não definem fórmulas.
 - **Dados pessoais:** contatos necessários, correção, arquivamento, exclusão e retenção.
-- **GitHub:** repositório oficial e sincronização, sem presumir conexão pelos remotos locais.
+- **GitHub:** repositório oficial e sincronização.
 
 ## 8. Critérios de aceite
 
